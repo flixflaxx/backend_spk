@@ -1,0 +1,559 @@
+{
+  "info": {
+    "_postman_id": "a7b4f2d1-9c3e-4e8a-9f12-2026bulakamah",
+    "name": "SPK Bansos Kampung Bulak Amah (SAW) - API v1",
+    "description": "Koleksi endpoint REST API Backend SPK Penentuan Penerima Bantuan Sosial Kampung Bulak Amah (Express.js + MySQL2 Tanpa ORM).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "userId", "value": "usr-operator", "type": "string" },
+    { "key": "residentId", "value": "res-001", "type": "string" },
+    { "key": "docId", "value": "doc-001", "type": "string" },
+    { "key": "periodId", "value": "period-2026-t1", "type": "string" },
+    { "key": "candidateId", "value": "cand-001", "type": "string" },
+    { "key": "criterionCode", "value": "C1", "type": "string" },
+    { "key": "runId", "value": "run-demo-001", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01. Health",
+      "item": [
+        {
+          "name": "Health Live",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health/live"
+          }
+        },
+        {
+          "name": "Health Ready (MySQL SELECT 1)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health/ready"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Auth",
+      "item": [
+        {
+          "name": "Login (Auto-save token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.token) {",
+                  "    pm.collectionVariables.set('token', json.data.token);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@bulakamah.desa.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Users & RBAC",
+      "item": [
+        {
+          "name": "List Users",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"petugas.baru@bulakamah.desa.id\",\n  \"displayName\": \"Petugas Baru\",\n  \"password\": \"password123\",\n  \"role\": \"VERIFIER\",\n  \"status\": \"ACTIVE\",\n  \"permissions\": [\"verification.review\", \"resident.read\", \"candidate.read\"]\n}"
+            },
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Update User",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Petugas Diperbarui\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        },
+        {
+          "name": "Delete / Deactivate User",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{userId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Residents & Documents",
+      "item": [
+        {
+          "name": "List Residents",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/residents?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["residents"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "desil", "value": "1", "disabled": true },
+                { "key": "rtRw", "value": "001/003", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Resident Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/residents/{{residentId}}"
+          }
+        },
+        {
+          "name": "Create Resident",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nik\": \"3201011234560099\",\n  \"name\": \"Warga Contoh Baru\",\n  \"birthDate\": \"1985-04-12\",\n  \"addressStreet\": \"Kampung Bulak Amah RT 01/RW 03\",\n  \"addressRtRw\": \"001/003\",\n  \"phone\": \"0812-0000-0099\",\n  \"desil\": 2,\n  \"desilLabel\": \"Desil 2 (Miskin)\",\n  \"dtksStatus\": \"TERDAFTAR\",\n  \"povertyIndex\": 81.5,\n  \"incomePerCapita\": 450000,\n  \"socialAidEligibility\": \"PRIORITAS_UTAMA\"\n}"
+            },
+            "url": "{{baseUrl}}/residents"
+          }
+        },
+        {
+          "name": "Update Resident",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"desil\": 1,\n  \"desilLabel\": \"Desil 1 (Sangat Miskin)\",\n  \"povertyIndex\": 90.0\n}"
+            },
+            "url": "{{baseUrl}}/residents/{{residentId}}"
+          }
+        },
+        {
+          "name": "Delete Resident",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/residents/{{residentId}}"
+          }
+        },
+        {
+          "name": "List Resident Documents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/residents/{{residentId}}/documents"
+          }
+        },
+        {
+          "name": "Upload Resident Document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('docId', json.data.id);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "docType", "value": "KK", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": "{{baseUrl}}/residents/{{residentId}}/documents"
+          }
+        },
+        {
+          "name": "Download Resident Document",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/residents/{{residentId}}/documents/{{docId}}/download"
+          }
+        },
+        {
+          "name": "Delete Resident Document",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/residents/{{residentId}}/documents/{{docId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Selection Periods",
+      "item": [
+        {
+          "name": "List Periods",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/periods"
+          }
+        },
+        {
+          "name": "Create Period",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bantuan Sosial Tahap II T.A. 2026\",\n  \"startDate\": \"2026-04-01\",\n  \"endDate\": \"2026-06-30\",\n  \"quota\": 6,\n  \"quotaSembako\": 2,\n  \"quotaPkh\": 2,\n  \"quotaPbijk\": 2,\n  \"criteriaVersionId\": \"cv-seed-demo-1\"\n}"
+            },
+            "url": "{{baseUrl}}/periods"
+          }
+        },
+        {
+          "name": "Update Period Quota",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quota\": 6,\n  \"quotaSembako\": 2,\n  \"quotaPkh\": 2,\n  \"quotaPbijk\": 2\n}"
+            },
+            "url": "{{baseUrl}}/periods/{{periodId}}/quota"
+          }
+        },
+        {
+          "name": "Activate Period",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/periods/{{periodId}}/activate"
+          }
+        },
+        {
+          "name": "Close Period",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/periods/{{periodId}}/close"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Candidates & Verification",
+      "item": [
+        {
+          "name": "List Candidates",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/candidates?periodId={{periodId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["candidates"],
+              "query": [
+                { "key": "periodId", "value": "{{periodId}}" },
+                { "key": "verificationStatus", "value": "VERIFIED", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register Candidate",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.data && json.data.id) {",
+                  "    pm.collectionVariables.set('candidateId', json.data.id);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"residentId\": \"res-008\",\n  \"periodId\": \"{{periodId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/candidates"
+          }
+        },
+        {
+          "name": "Verify Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationStatus\": \"VERIFIED\",\n  \"verificationNotes\": \"KK, KTP, dan surat keterangan RT lengkap & valid.\"\n}"
+            },
+            "url": "{{baseUrl}}/candidates/{{candidateId}}/verification"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Criteria & Subcriteria",
+      "item": [
+        {
+          "name": "List Criteria & Subcriteria",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/criteria"
+          }
+        },
+        {
+          "name": "Create Criterion",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"C7\",\n  \"name\": \"Kriteria Tambahan\",\n  \"type\": \"BENEFIT\",\n  \"weight\": 0.1,\n  \"unit\": \"skor\",\n  \"scaleMin\": 1,\n  \"scaleMax\": 5,\n  \"sortOrder\": 7,\n  \"subcriteriaRules\": [\n    {\n      \"categoryLabel\": \"Skor Tinggi\",\n      \"rawScore\": \"5\",\n      \"priorityImpact\": \"Tinggi\",\n      \"sortOrder\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/criteria"
+          }
+        },
+        {
+          "name": "Update Criterion",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pendapatan per bulan\",\n  \"weight\": 0.25\n}"
+            },
+            "url": "{{baseUrl}}/criteria/{{criterionCode}}"
+          }
+        },
+        {
+          "name": "Replace Subcriteria Rules",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rules\": [\n    {\n      \"categoryLabel\": \"Pendapatan <= Rp 1.000.000\",\n      \"rawScore\": \"1000000\",\n      \"priorityImpact\": \"Tertinggi\",\n      \"sortOrder\": 1\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/criteria/{{criterionCode}}/subcriteria"
+          }
+        },
+        {
+          "name": "Delete Criterion",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/criteria/{{criterionCode}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Assessments",
+      "item": [
+        {
+          "name": "Get Period Assessments Matrix",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/periods/{{periodId}}/assessments"
+          }
+        },
+        {
+          "name": "Upsert Candidate Assessments",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"criterionCode\": \"C1\", \"rawValue\": \"1000000\", \"status\": \"VALID\" },\n    { \"criterionCode\": \"C2\", \"rawValue\": \"4\", \"status\": \"VALID\" },\n    { \"criterionCode\": \"C3\", \"rawValue\": \"5\", \"status\": \"VALID\" },\n    { \"criterionCode\": \"C4\", \"rawValue\": \"2\", \"status\": \"VALID\" },\n    { \"criterionCode\": \"C5\", \"rawValue\": \"1\", \"status\": \"VALID\" },\n    { \"criterionCode\": \"C6\", \"rawValue\": \"1\", \"status\": \"VALID\" }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/candidates/{{candidateId}}/assessments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. SAW Calculation",
+      "item": [
+        {
+          "name": "List Calculation Runs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/calculation-runs?periodId={{periodId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["calculation-runs"],
+              "query": [{ "key": "periodId", "value": "{{periodId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Get Calculation Run Detail",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/calculation-runs/{{runId}}"
+          }
+        },
+        {
+          "name": "Execute SAW Calculation Run",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/periods/{{periodId}}/calculation-runs"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Decisions",
+      "item": [
+        {
+          "name": "List Decisions for Run",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/calculation-runs/{{runId}}/decisions"
+          }
+        },
+        {
+          "name": "Record Approval Decisions",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decreeNumber\": \"400.9.1/042/Pem-BA/I/2026\",\n  \"items\": [\n    {\n      \"candidateId\": \"{{candidateId}}\",\n      \"decisionStatus\": \"APPROVED\",\n      \"allocatedProgram\": \"SEMBAKO\",\n      \"decisionReason\": \"Peringkat 1 SAW & Desil 1 DTKS — memenuhi kuota Bantuan Pangan Sembako.\"\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/calculation-runs/{{runId}}/decisions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Reports, Audit & Backup",
+      "item": [
+        {
+          "name": "Get Official Selection Report",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reports/selection/{{runId}}"
+          }
+        },
+        {
+          "name": "Export Report (Log Audit)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"runId\": \"{{runId}}\",\n  \"format\": \"PDF\"\n}"
+            },
+            "url": "{{baseUrl}}/exports"
+          }
+        },
+        {
+          "name": "List Audit Events (Read-Only)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/audit-events?page=1&limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["audit-events"],
+              "query": [
+                { "key": "action", "value": "", "disabled": true },
+                { "key": "actorId", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Backup Jobs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/backup-jobs"
+          }
+        },
+        {
+          "name": "Trigger Backup Job",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"retentionDays\": 30,\n  \"restoreTest\": true\n}"
+            },
+            "url": "{{baseUrl}}/backup-jobs"
+          }
+        }
+      ]
+    }
+  ]
+}
